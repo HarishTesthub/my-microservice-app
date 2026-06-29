@@ -1,0 +1,16 @@
+- name: Deploy Online Boutique frontend to Kubernetes
+  hosts: kubernetes
+  gather_facts: false
+  tasks:
+    - name: Ensure Kubernetes deployment is applied
+      community.kubernetes.k8s:
+        state: present
+        definition: "{{ lookup('file', '../k8s/deployment.yaml') }}"
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
+
+    - name: Wait for frontend deployment rollout
+      command: kubectl rollout status deployment/online-boutique-frontend
+      register: rollout_status
+      changed_when: false
+      failed_when: rollout_status.rc != 0
